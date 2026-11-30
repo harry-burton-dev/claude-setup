@@ -1,6 +1,10 @@
 # set-piece-project
 
-The design repository for Setpiece: decision records, epic folders, process docs and the scripts that check them. It holds no product code. Code goes in separate `Outer-Pale` repositories (`chassis`, `setpiece`, one per application; see the README), none created yet.
+The Setpiece builds repository: the platform's services and their contract packages are built here (ADR 0002), next to the decision records, epic folders, process docs and the scripts that check them. The chassis and service template are built in `Outer-Pale/chassis`; each product application gets its own repository later. `Outer-Pale/setpiece` is unused.
+
+@.planning/PROJECT.md
+@.planning/ROADMAP.md
+@.planning/STATE.md
 
 # Commands
 
@@ -21,7 +25,7 @@ Run from the repo root with Node 22. There's nothing to install.
 
 # Where work happens
 
-- Planning runs through GSD (`.planning/`), alongside each epic's own spec, plan and reviews in `epics/<CODE>-…/notes/`. One Linear issue (team OUT) is one GSD phase. The Linear project URL for each epic is in `epics/<CODE>-…/index.md`.
+- Planning runs through GSD (`.planning/`): one roadmap phase per epic E03 to E09, and one Linear issue (team OUT) per phase, in that epic's Linear project (URL in `epics/<CODE>-…/index.md`). The specs and plans in `epics/<CODE>-…/notes/` are reference for a phase. Their issue lists were retired on 30 Nov 2026, and the old Linear issues are canceled: don't follow them.
 - Commit and PR titles use `docs(<EPIC>): <what> (<OUT-NNN>)`, for example `docs(E03): file OUT-151 in the epic index (OUT-151)`.
 - Claude may squash-merge its own PRs here once CI is green.
 - Anything that needs Docker (E03 onwards) runs on the target host `harry-msi-server` (stacks in `/opt/stacks`). The cloud environment has no Docker daemon.
