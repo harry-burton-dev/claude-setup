@@ -1,0 +1,27 @@
+# set-piece-project
+
+The design repository for Setpiece: decision records, epic folders, process docs and the scripts that check them. It holds no product code. Code goes in separate `Outer-Pale` repositories (`chassis`, `setpiece`, one per application; see the README), none created yet.
+
+# Commands
+
+Run from the repo root with Node 22. There's nothing to install.
+
+- `node scripts/adr-check.mjs`: format check for `docs/chassis/adr/`. This is the only CI check (`.github/workflows/ci.yml`), so it must pass before a PR.
+- `node scripts/adr-build.mjs --check`: fails if `docs/chassis/adr-combined.md` is stale. To rebuild it, run `node scripts/adr-build.mjs` and commit the output.
+- `node scripts/adr-trace.mjs`: checks the two-way trace between the chassis records and `docs/chassis/chassis-requirements.md`.
+- `node scripts/adr-links.mjs`: probes every cited URL. It needs network access and isn't in CI.
+
+# Sources and authority
+
+- `docs/adr/` holds the 29 master records. They are locked and win over everything else. Don't edit them unless Harry asks.
+- `docs/chassis/adr/` holds the chassis records, all Proposed and 14 of them superseded. Edit the records, never `docs/chassis/adr-combined.md`, which is generated.
+- After the master records, authority runs: `epics/E01-…/notes/design-checkpoint.md` (rulings R-0 to R-16, punch list P-1 to P-15, §6 build plan), then `checkpoint-scenarios.md`, then the chassis records. The full order is in `docs/process/overnight-project-instructions.md`.
+- Linear project descriptions and epic plans are indexes, never sources. Cite a file and section for every requirement or decision.
+- ADR 0017 in the chassis set was removed on purpose (`KNOWN_GAPS` in `scripts/adr-lib.mjs`). Don't reuse the number or "fix" the gap.
+
+# Where work happens
+
+- Planning runs through GSD (`.planning/`), alongside each epic's own spec, plan and reviews in `epics/<CODE>-…/notes/`. One Linear issue (team OUT) is one GSD phase. The Linear project URL for each epic is in `epics/<CODE>-…/index.md`.
+- Commit and PR titles use `docs(<EPIC>): <what> (<OUT-NNN>)`, for example `docs(E03): file OUT-151 in the epic index (OUT-151)`.
+- Claude may squash-merge its own PRs here once CI is green.
+- Anything that needs Docker (E03 onwards) runs on the target host `harry-msi-server` (stacks in `/opt/stacks`). The cloud environment has no Docker daemon.
