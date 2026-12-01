@@ -25,7 +25,7 @@ Run from the repo root with Node 22. There's nothing to install.
 
 # Where work happens
 
-- Planning runs through GSD (`.planning/`): one roadmap phase per epic E03 to E09. Each phase has one parent Linear issue (team OUT, OUT-194 to OUT-200) in that epic's Linear project, and each GSD plan becomes a sub-issue of it. Chassis work is planned inside the phase that needs it. The specs and plans in `epics/<CODE>-…/notes/` are reference for a phase. Their issue lists were retired on 30 Nov 2026, and the old Linear issues are canceled: don't follow them.
+- Planning runs through GSD (`.planning/`, milestone v1.0 Walking skeleton): 7 phases derived from the requirements in `.planning/REQUIREMENTS.md`, not from the epic split. Each phase has one parent Linear issue (team OUT, OUT-194 to OUT-200 for Phases 1 to 7), and each GSD plan becomes a sub-issue of it. Chassis work is planned inside the phase that needs it. Design-checkpoint §6 and the epic folders are reference for ordering, risks and checks. The specs and plans in `epics/<CODE>-…/notes/` are reference for a phase. Their issue lists were retired on 30 Nov 2026, and the old Linear issues are canceled: don't follow them.
 - Commit and PR titles use `docs(<EPIC>): <what> (<OUT-NNN>)`, for example `docs(E03): file OUT-151 in the epic index (OUT-151)`.
 - Claude may squash-merge its own PRs here once CI is green.
 - Anything that needs Docker (E03 onwards) runs on the target host `harry-msi-server` (stacks in `/opt/stacks`). The cloud environment has no Docker daemon.
