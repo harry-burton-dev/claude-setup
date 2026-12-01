@@ -80,8 +80,8 @@ Linear is the record of what is being done. Initiative → project → issue; ev
 | Session | Works on | Produces | Linked in Linear by |
 |---|---|---|---|
 | Design | A project or initiative, through its "Design: …" issue | GSD's roadmap and phases in `.planning/`, through its discuss and plan steps | The design issue's PR, and a link on the project |
-| Review and breakdown | A project | One Linear issue per GSD phase: goal, acceptance criteria and a link to the phase (`outerpale-devops:break-down`) | The issues themselves |
-| Build | One issue, which is one GSD phase | The phase executed and verified by GSD, then one PR titled `OUT-123: …` with `Fixes OUT-123` in the body | Linear's GitHub integration, from the ID |
+| Review and breakdown | A project | One parent Linear issue per GSD phase: goal, acceptance criteria and a link to the phase (`outerpale-devops:break-down`); each GSD plan becomes a sub-issue when it is written | The issues themselves |
+| Build | One plan sub-issue under its phase's parent issue | The plan executed and verified by GSD, then one PR titled `OUT-123: …` with `Fixes OUT-123` in the body; the parent closes when the phase is verified | Linear's GitHub integration, from the ID |
 | Other | None | Anything | Nothing |
 
 - **Status sync is Linear's.** The GitHub integration links a PR from the issue ID and moves the issue when the PR merges. Claude moves an issue to In Progress when a session starts on it (`build-issue`), and never sets Done by hand.
