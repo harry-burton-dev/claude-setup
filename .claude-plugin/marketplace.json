@@ -40,16 +40,6 @@
       "description": "Just-in-time catching tests before every PR, in every repository: generated tests run on the change and its parent, likely bugs reported, tests that pin the change landed."
     },
     {
-      "name": "gsd-core",
-      "source": {
-        "source": "github",
-        "repo": "open-gsd/gsd-core",
-        "ref": "plugin",
-        "sha": "286961078c5a5fb76981cea6b5266f27701d84fd"
-      },
-      "description": "GSD Core 1.23.0 (open-gsd/gsd-core), pinned. To update, set sha to the new head of its plugin branch."
-    },
-    {
       "name": "langfuse-observability",
       "source": {
         "source": "github",

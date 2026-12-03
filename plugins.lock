@@ -6,10 +6,6 @@
 # Third-party plugins are listed in claude-setup's own marketplace (.claude-plugin/marketplace.json) with an
 # exact commit sha, and installed from there, so a VM build never picks up an unreviewed upstream change.
 #
-# GSD Core: the build methodology (discuss, plan, execute, verify, ship), one phase per Linear issue.
-# State lives in each repository's .planning/, which is committed. Published plugin, not the next branch; pinned in marketplace.json.
-gsd-core@claude-setup harry-burton-dev/claude-setup
-
 # Outer-Pale dev-ops: Linear issues, projects and initiatives in the Outer-Pale workspace, one PR per issue. Needs Node 18+.
 outerpale-devops@outerpale harry-burton-dev/outerpale-devops
 

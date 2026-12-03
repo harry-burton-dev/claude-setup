@@ -30,8 +30,6 @@ Before a PR opens, run the `jit:run` skill: it adds generated tests from a secon
 
 ## Docs and scratch
 
-- Work runs through GSD. Its `.planning/` (roadmap, state, each phase's context and plan) is the project's plan and is committed with the work. Each GSD phase has one parent Linear issue, and each GSD plan becomes a sub-issue of it when the plan is written.
-- In a GSD project, set `claude_md_assembly.mode` to `link` (`/gsd-settings`), so GSD's sections live in `.planning/` and `CLAUDE.md` only needs `@.planning/...` lines, which belong in the project's `projects/<repo>.md`.
 - Scratch and review reports go in `.work/`, which is never committed (the startup hook keeps it out of git).
 
 ## Setup improvement advice
