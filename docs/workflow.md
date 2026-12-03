@@ -21,7 +21,6 @@ Project repositories hold code and nothing about Claude. Everything Claude needs
 
 | Plugin | From | Does |
 |---|---|---|
-| `gsd-core` | open-gsd/gsd-core, pinned in claude-setup's marketplace | The build methodology: discuss → plan → execute → verify → ship, one phase at a time, in fresh-context subagents. State in `.planning/`, committed |
 | `outerpale-devops` | harry-burton-dev/outerpale-devops | Project management in Linear (below): the scope question, one PR per issue, Linear writes to the Outer-Pale workspace only. The contract below needs 0.5.0 or later |
 | `outerpale-startup` | this repository's marketplace | Project `CLAUDE.md` at session start; `project-claude-md` skill to write one to Anthropic's guidance; the intent reviewer (below) |
 | `outerpale-mem` | this repository's marketplace | Memory across sessions, in OneDrive (`docs/memory.md`) |
@@ -77,15 +76,9 @@ A pushed change reaches an environment on its next VM build: within 7 days, or a
 
 Linear is the record of what is being done. Initiative → project → issue; every PR belongs to one issue, and an issue has one PR.
 
-| Session | Works on | Produces | Linked in Linear by |
-|---|---|---|---|
-| Design | A project or initiative, through its "Design: …" issue | GSD's roadmap and phases in `.planning/`, through its discuss and plan steps | The design issue's PR, and a link on the project |
-| Review and breakdown | A project | One parent Linear issue per GSD phase: goal, acceptance criteria and a link to the phase (`outerpale-devops:break-down`); each GSD plan becomes a sub-issue when it is written | The issues themselves |
-| Build | One plan sub-issue under its phase's parent issue | The plan executed and verified by GSD, then one PR titled `OUT-123: …` with `Fixes OUT-123` in the body; the parent closes when the phase is verified | Linear's GitHub integration, from the ID |
-| Other | None | Anything | Nothing |
+**Not decided:** how a project moves from design through breakdown to build. GSD was removed on 3 Dec 2026, and no method replaces it yet. `outerpale-devops`'s `break-down` and `build-issue` skills still assume one Linear issue per GSD phase.
 
 - **Status sync is Linear's.** The GitHub integration links a PR from the issue ID and moves the issue when the PR merges. Claude moves an issue to In Progress when a session starts on it (`build-issue`), and never sets Done by hand.
-- **Linear holds what and when; `.planning/` holds how.** A builder finds its phase from the issue. The plan is the phase's `PLAN.md`, written and read by GSD's agents, never by hand.
 - **Enforced:** `outerpale-devops` refuses a PR without the session's issue ID, or, in a project or initiative session, without any issue ID.
-- **In the repository:** code and GSD's `.planning/`. Scratch and reviews go in `.work/`, which never reaches git.
-- **Building and orchestration are GSD's:** `/gsd-execute-phase` runs plans in parallel waves of fresh-context subagents, and `/gsd-manager` and `/gsd-autonomous` drive several phases. What remains is phase 0 of the research report: branch protection and a PR-title check.
+- **In the repository:** code. Scratch and reviews go in `.work/`, which never reaches git.
+- **Still to do:** phase 0 of the research report: branch protection and a PR-title check.
