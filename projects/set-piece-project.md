@@ -14,6 +14,10 @@ Run from the repo root with Node 22. There's nothing to install.
 - `node scripts/adr-build.mjs --check`: fails if `docs/chassis/adr-combined.md` is stale. To rebuild it, run `node scripts/adr-build.mjs` and commit the output.
 - `node scripts/adr-trace.mjs`: checks the two-way trace between the chassis records and `docs/chassis/chassis-requirements.md`.
 - `node scripts/adr-links.mjs`: probes every cited URL. It needs network access and isn't in CI.
+- `node scripts/authz-contract-check.mjs`: checks that the copies of the grant command and the `/v1/grants` and `/v1/revokes` bodies in `contracts/permissions/` match what chassis-authz ships (D-16). It runs in the `services` workflow.
+- `node --test platform/images/init/test/ scripts/test/`: the script and init-image tests. They need no Docker and no chassis packages, so they run in the cloud session.
+- `scripts/authz-check` (host only, on `harry-msi-server`): the Phase 5 host check. `--list` shows the host tests and the skips with reasons; `--dry-run` touches nothing.
+- The `authz` and `fga` workflows run against the CI stand-in in `platform/chain/ci/` until Phase 1's base stack lands.
 
 # Sources and authority
 
