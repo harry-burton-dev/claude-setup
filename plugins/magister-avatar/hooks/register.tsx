@@ -7,6 +7,10 @@ import type { Avatar, Mood } from '../types'
 // side pane, and its report reaches the session as its finding's link alone.
 const AGENT = 'magister:magister'
 const PANE = 'magister'
+const VERSION = '0.2.0' // keep in step with .claude-plugin/plugin.json
+// A pane a mod opens by itself is drawn only in a wide window (144 columns, 110
+// once the person has opened it), so the status line always says Magister is running.
+const RUNNING = 'Magister is thinking it over… (/magister to watch)'
 const avatar = atom(
   { plugin: 'magister-avatar', key: 'avatar' } as const,
   { running: 0, last: 'idle' } as Avatar,
@@ -53,9 +57,26 @@ function links(text: string): string[] {
 }
 
 export const register: Register = on => {
+  on('session.start', async ($, e, next) => {
+    await $.command.register({
+      name: 'magister',
+      description: "Show Magister's pane (and confirm the magister-avatar mod is loaded here)",
+    })
+
+    return next(e)
+  })
+
+  // Asked for, a pane is drawn at any width.
+  on('command.run', { command: 'magister' }, async $ => {
+    await $.ui.open({ id: PANE, title: 'Magister' })
+
+    return { text: `magister-avatar ${VERSION} is loaded; Magister's pane is open.` }
+  })
+
   on('agent.spawn', { subagentType: AGENT }, async ($, e, next) => {
     const started = await next(e)
     await update($, avatar, a => ({ ...a, running: a.running + 1 }))
+    $.ui.status(RUNNING)
     void $.ui.open({ id: PANE, title: 'Magister' })
 
     return started
@@ -67,11 +88,12 @@ export const register: Register = on => {
     const last: Mood =
       e.status !== 'completed' ? 'stopped' : found.length ? 'filed' : 'nothing'
     const link = found.find(l => l.startsWith('https://'))
-    await update($, avatar, a => ({
+    const after = await update($, avatar, a => ({
       running: Math.max(0, a.running - 1),
       last,
       link: link ?? a.link,
     }))
+    if (!after.running) $.ui.status(undefined)
     if (e.status !== 'completed') return { text: `Magister ${e.status} before filing.` }
 
     return {
