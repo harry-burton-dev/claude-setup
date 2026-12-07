@@ -7,7 +7,7 @@ The Setpiece service chassis: eight packages, the copier service template (`temp
 Node 26 (`.node-version`) and pnpm 12, from the repo root.
 
 - `pnpm install --frozen-lockfile`, then `pnpm build`.
-- `pnpm test`: type-checks each package (`tsconfig.json`, plus `tsconfig.test.json` where it exists) and runs vitest. Tests that start Postgres, Kafka or OpenFGA use testcontainers and need Docker. The cloud session has none, so run the files that don't (for example `npx vitest run test/envelope.test.ts` in `packages/chassis-events`) and leave the rest to CI.
+- `pnpm test`: type-checks each package (`tsconfig.json`, plus `tsconfig.test.json` where it exists) and runs vitest. Tests that start Postgres, Kafka or OpenFGA use testcontainers and need Docker, which the cloud session has: the outerpale-startup hook starts `dockerd` each session, and `docker.io` pulls go through `mirror.gcr.io` (check with `docker info`). Run one file at a time while working, for example `npx vitest run test/db-tx.test.ts` in `packages/chassis-db`.
 - `pnpm check`: publint, attw and API Extractor. A change to a package's public API fails it until `packages/<pkg>/etc/<pkg>.api.md` is updated: copy it from `packages/<pkg>/temp/` after `pnpm build`, and commit it.
 - The full CI gate is `.github/workflows/ci.yml`; `template-check.yml` generates a service from the template and runs its checks.
 
