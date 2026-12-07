@@ -12,7 +12,7 @@ outerpale-devops@outerpale harry-burton-dev/outerpale-devops
 # Session start work for every repository: fetches its project CLAUDE.md from projects/. Kept in this repository.
 outerpale-startup@claude-setup harry-burton-dev/claude-setup
 
-# Magister: a background second perspective at design, UI and decision moments; findings go to OneDrive Claude/magister/. Kept in this repository.
+# Magister: a background second perspective that watches every prompt, on any kind of work; findings go to OneDrive Claude/magister/. Kept in this repository.
 magister@claude-setup harry-burton-dev/claude-setup
 
 # magister-avatar: a mod. In the desktop app's side pane, Magister's avatar shows while it runs; its report reaches the session as the finding's link only. Kept in this repository.
@@ -38,3 +38,4 @@ langfuse-observability@claude-setup harry-burton-dev/claude-setup
 # Listed in this repository's marketplace but not installed everywhere. tests/test.sh fails on a marketplace
 # plugin that is neither installed above nor marked here, so a new plugin is never left out by accident.
 # not installed: send-to-todoist - a desktop-app mod; install it by hand where wanted
+# not installed: academic-research-skills - listed for cowork-setup, which installs it on knowledge-work VMs

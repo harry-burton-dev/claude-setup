@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Magister's hooks. Silent unless there is something to say; any error prints nothing.
 //   node magister.js session-start  (SessionStart) findings an earlier session didn't get into OneDrive
-//   node magister.js prompt         (UserPromptSubmit) a design or decision moment: suggest Magister, in the background
+//   node magister.js prompt         (UserPromptSubmit) every prompt Harry types: launch Magister, in the background
 //   node magister.js guard          (PreToolUse) Magister writes only to its outbox and runs no shell; nothing else reads its findings
 //   node magister.js uploaded       (PostToolUse on the OneDrive upload) a finding that arrived leaves the outbox
 // MAGISTER_HOME (default ~/.magister) holds the outbox; the eval runner points it elsewhere.
@@ -11,8 +11,6 @@ const os = require('os');
 const path = require('path');
 
 const AGENT = 'magister:magister';
-// Design, UI and decision work, where a second perspective is most often worth having.
-const MOMENT = /\b(?:design|architect\w*|approach|alternatives?|options?|trade-?offs?|should we|let'?s go with|i think we should|what if|ui|ux|layout|component|pattern|workflow|strategy|decide|decision|best practice|plan(?:ning)?|structure)\b/i;
 // Machine-written prompts (notifications, subagent reports, reminders) are not the person.
 const MACHINE = /<(?:task-notification|agent-message|system-reminder|local-command-stdout|wake|relay)\b|\[SYSTEM NOTIFICATION/;
 
@@ -34,8 +32,8 @@ const modes = {
   },
   prompt(input) {
     const p = String(input.prompt || '');
-    if (MACHINE.test(p) || !MOMENT.test(p)) return;
-    context('UserPromptSubmit', `this is design or decision work. If a second perspective would make it better (research, analysis of intent and assumptions, confirmation that a choice is sound, or an alternative), launch the ${AGENT} agent in the background as the magister skill says, carry on without waiting, and when it reports pass on only its link. If nothing would add much, don't launch it and don't mention it.`);
+    if (MACHINE.test(p) || !p.trim()) return;
+    context('UserPromptSubmit', `launch the ${AGENT} agent in the background now, as the magister skill says, to watch what Harry is doing and offer what would make it better, on any kind of work. Carry on without waiting, and when it reports pass on only its link. If a Magister run from this session is still going, don't start another: put this prompt in the next brief.`);
   },
   guard(input) {
     const tool = input.tool_name;
