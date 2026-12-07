@@ -474,6 +474,17 @@ for name in $(node -e 'for (const p of require(process.argv[1]).plugins) console
 done
 ok "every marketplace plugin is in plugins.lock or marked not installed"
 
+# deeper-tasks: the deepen skill keeps its four steps, in order, and stops before the task.
+deepen="$repo/plugins/deeper-tasks/skills/deepen/SKILL.md"
+[ "$(grep -E '^## ' "$deepen" | tr '\n' '|')" = "## 1. Answer the four questions|## 2. Ground each answer|## 3. Write the check|## 4. Rewrite the prompt|## Report|" ] || fail "the deepen skill's steps changed or moved"
+for word in reachable 'needs access' dropped Test Eval Rubric '.work/deepen/' 'able to fail' 'only when Harry says'; do
+  grep -q -- "$word" "$deepen" || fail "the deepen skill lost '$word'"
+done
+if command -v claude >/dev/null 2>&1; then
+  claude plugin validate "$repo/plugins/deeper-tasks" 2>&1 | grep -q 'Validation passed' || fail "deeper-tasks does not validate"
+fi
+ok "the deepen skill grounds its answers, writes a check that can fail, and stops before the task"
+
 # The magister-avatar mod ships through plugins.lock, so a broken one would reach every machine.
 if command -v claude >/dev/null 2>&1; then
   claude plugin validate "$repo/plugins/magister-avatar" 2>&1 | grep -q 'Validation passed' || fail "magister-avatar does not validate"

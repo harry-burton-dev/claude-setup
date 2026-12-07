@@ -27,6 +27,9 @@ outerpale-mem-global@claude-setup harry-burton-dev/claude-setup
 # JiT: just-in-time catching tests before every PR, in every repository (docs/design/jit-testing.md). Kept in this repository.
 jit@claude-setup harry-burton-dev/claude-setup
 
+# deeper-tasks: the deepen skill. A task's four deeper questions, grounded in what the session can reach, then a rubric, eval or test and a rewritten prompt. Kept in this repository.
+deeper-tasks@claude-setup harry-burton-dev/claude-setup
+
 # Langfuse observability: a Stop/SessionEnd hook that sends each turn's prompt, model output and tool calls to Harry's self-hosted Langfuse. Published by Langfuse; pinned in marketplace.json.
 # Config comes from environment variables (they win over the plugin's setup wizard): LANGFUSE_BASE_URL, placeholder LANGFUSE_PUBLIC_KEY/SECRET_KEY
 # in cloud (the proxy injects the real Basic auth as a network secret) and CC_LANGFUSE_CAPTURE_IMAGES=false (the Funnel exposes only /api/public/otel).
