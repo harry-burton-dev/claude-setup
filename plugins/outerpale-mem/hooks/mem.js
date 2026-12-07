@@ -46,9 +46,8 @@ function reviewDue(input) {
   let last = 0;
   try { last = Number(fs.readFileSync(f, 'utf8')) || 0; } catch {}
   if (n - last < REVIEW_EVERY) return false;
-  fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, String(n));
-  return true;
+  // Unrecorded, it would ask at every stop: skip it instead, and never lose the outbox check.
+  try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, String(n)); return true; } catch { return false; }
 }
 function out(obj) { process.stdout.write(JSON.stringify(obj)); }
 
