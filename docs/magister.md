@@ -1,6 +1,6 @@
 # Magister
 
-Magister is a background second perspective for Harry. At design, UI and decision moments, Claude can run it without being asked, and it never interrupts. It advises Harry, not the session: a finding is written for him, and the session that launched it gets only the link (`Finding filed: <link>`, or `Nothing material to add.`). The `guard` hook refuses the session, and any agent but Magister, reads of `~/.magister/` and OneDrive `Claude/magister/`. This page is the contract for the viewer that reads its log, and for its evals. How it fits the workflow is in `docs/workflow.md`.
+Magister is a background second perspective for Harry. Claude runs it on every prompt Harry types, on any kind of work, without being asked, and it never interrupts. It advises Harry, not the session: a finding is written for him, and the session that launched it gets only the link (`Finding filed: <link>`, or `Nothing material to add.`). The `guard` hook refuses the session, and any agent but Magister, reads of `~/.magister/` and OneDrive `Claude/magister/`. This page is the contract for the viewer that reads its log, and for its evals. How it fits the workflow is in `docs/workflow.md`.
 
 ## The log
 

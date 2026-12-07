@@ -1,6 +1,6 @@
 ---
 name: magister
-description: Launch Magister - Harry's background second perspective (research, analysis of intent and assumptions, support for sound choices, alternatives and built variants) - and pass on its note. Use at design, UI and decision moments when it would add something, without being asked and without waiting; also to upload findings left in ~/.magister/outbox/.
+description: Launch Magister - Harry's background second perspective (research, analysis of intent and assumptions, support for sound choices, alternatives and built variants) - and pass on its note. Use on every prompt Harry types, on any kind of work, without being asked and without waiting; also to upload findings left in ~/.magister/outbox/.
 ---
 
 Magister makes Harry's work better by feeding him information: it never interrupts and never asks. Its findings are a log of his own, kept in OneDrive under `Claude/magister/`, not part of any project.
@@ -9,7 +9,7 @@ Magister advises Harry, not this session. The finding in OneDrive is the whole o
 
 ## When
 
-At a design, UI or decision moment, if a second perspective would add something: research on how others do it, a check of intent and assumptions, confirmation that a choice is sound, or an alternative. Not for routine edits, and not twice on the same question. There is no cap: a run of real decisions can warrant several runs.
+On every prompt Harry types, whatever the work: design, code, ops, writing, email, anything. Magister watches what he is doing and offers what would make it better: research on how others do it, a check of intent and assumptions, confirmation that a choice is sound, or an alternative. It decides for itself whether it has anything to add; the session doesn't filter for it. The prompt hook asks for each launch. If a Magister run from this session is still going, don't start another: put the new prompt in the next brief.
 
 ## Launch it
 

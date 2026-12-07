@@ -12,7 +12,7 @@
     {
       "name": "magister",
       "source": "./plugins/magister",
-      "description": "Magister: a background second perspective at design, UI and decision moments; findings go to OneDrive."
+      "description": "Magister: a background second perspective that watches every prompt, on any kind of work; findings go to OneDrive."
     },
     {
       "name": "magister-avatar",

@@ -212,16 +212,19 @@ for p in 'That'"'"'s wrong, use the v2 endpoint' 'I told you the tests live in s
 done
 ok "agreement and ordinary instructions are not corrections; clear corrections are"
 
-# Magister, a plugin of its own: design and decision moments prompt Claude to consider it, in the background.
+# Magister, a plugin of its own: every prompt Harry types has Claude launch it, in the background.
 mag="$repo/plugins/magister/hooks/magister.js"
 mg() { (cd "$work/demo" && HOME="$work/maghome" node "$mag" "$1" <<<"$2"); }
-out="$(mg prompt '{"session_id":"c1","prompt":"I think we should design the settings page as a two-column layout"}')"
-grep -q 'magister:magister' <<<"$out" || fail "a design moment did not mention Magister"
-grep -q 'background' <<<"$out" || fail "Magister was not to run in the background"
-[ -z "$(mg prompt '{"session_id":"c1","prompt":"run the tests"}')" ] || fail "an ordinary prompt mentioned Magister"
-[ -z "$(mg prompt '{"session_id":"c1","prompt":"<task-notification>design review done</task-notification>"}')" ] || fail "a notification counted as a design moment"
+for p in 'I think we should design the settings page as a two-column layout' 'run the tests' 'sort my inbox by sender'; do
+  out="$(mg prompt "{\"session_id\":\"c1\",\"prompt\":\"$p\"}")"
+  grep -q 'launch the magister:magister agent' <<<"$out" || fail "\"$p\" did not launch Magister"
+  grep -q 'background' <<<"$out" || fail "Magister was not to run in the background"
+  grep -qi 'if a second perspective would' <<<"$out" && fail "Magister is still left to the session's judgement"
+done
+[ -z "$(mg prompt '{"session_id":"c1","prompt":"<task-notification>design review done</task-notification>"}')" ] || fail "a notification launched Magister"
+[ -z "$(mg prompt '{"session_id":"c1","prompt":"   "}')" ] || fail "an empty prompt launched Magister"
 [ -z "$(sug prompt '{"session_id":"c1","prompt":"I think we should design the settings page"}')" ] || fail "outerpale-startup still speaks for Magister"
-ok "a design or decision moment suggests Magister, in the background; ordinary prompts and outerpale-startup don't"
+ok "every prompt Harry types launches Magister, in the background; notifications, empty prompts and outerpale-startup don't"
 
 # Magister writes only to its outbox, and runs no shell commands.
 mw() { printf '{"agent_type":"magister:magister","cwd":"%s","tool_name":"%s","tool_input":{"file_path":"%s","command":"ls"}}' "$work/demo" "$1" "$2"; }
