@@ -8,7 +8,7 @@ Cloud sessions keep no memory of their own, and Claude Code's auto memory lives 
 |---|---|---|
 | Session start | `outerpale-mem:loader`, a read-only agent the hook asks for, once per repository | Reads `MEMORY.md` within its limits, plus the proposals not yet consolidated, so parallel sessions see each other's new memories |
 | During a session | The session | Saves a proposal (one memory per file) to `~/.outerpale-mem/outbox/` and uploads it to `log/`. It never edits memory directly |
-| Before finishing | Stop hook | Sends the session back, once, if a proposal hasn't been uploaded, naming the folder each one goes to |
+| Before finishing | Stop hook | Sends the session back, once, if a proposal hasn't been uploaded, naming the folder each one goes to. After every 20 tool calls of work (counted from the transcript, per session), also sends it back once to look over what it learned and save what's worth keeping: before this, saving was left to the session and rarely happened |
 | Nightly, 03:42 London | Scheduled task, running `outerpale-mem:dream` | Merges proposals into topic files, verifies them against the code where it can, drops duplicates and contradictions, rebuilds the index within its limits, saves the old index to `history/`, marks each proposal, and writes a report |
 
 ## Sessions with several repositories
