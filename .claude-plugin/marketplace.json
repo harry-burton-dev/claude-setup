@@ -40,6 +40,11 @@
       "description": "Just-in-time catching tests before every PR, in every repository: generated tests run on the change and its parent, likely bugs reported, tests that pin the change landed."
     },
     {
+      "name": "deeper-tasks",
+      "source": "./plugins/deeper-tasks",
+      "description": "Deepen a task before doing it: what a top professional would do, grounded in what the session can reach, rewritten as a prompt with a rubric, eval or test that judges the result."
+    },
+    {
       "name": "langfuse-observability",
       "source": {
         "source": "github",
