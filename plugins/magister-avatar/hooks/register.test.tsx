@@ -74,3 +74,40 @@ test('the avatar thinks while Magister runs, then links the finding', async ($, 
   expect(await ui.find({ type: 'Svg' })).toBeTruthy()
   await ui.unmount()
 })
+
+const SPAWN = {
+  tool_use_id: 't1',
+  prompt: 'brief',
+  description: 'Magister',
+  subagentType: 'magister:magister',
+  provider: { plugin: 'magister', tier: 'user' },
+  parentModel: 'opus',
+  background: true,
+  fork: false,
+} as const
+
+test('an undrawn pane still shows Magister on the status line, and clears it when it reports', async ($, on) => {
+  const status: (string | undefined)[] = []
+  on('agent.spawn', () => ({ model: 'opus', agentId: 'a1' }))
+  on('agent.report', (_: unknown, e: { text: string }) => ({ text: e.text }))
+  // A pane the mod opens by itself waits undrawn in a narrow window.
+  on('ui.open', () => ({ value: { isPlaced: false, reason: 'narrow' } }))
+  on('ui.status', (_: unknown, e: { text: string | undefined }) => (status.push(e.text), { value: undefined }))
+
+  await $.agent.spawn(SPAWN)
+  expect(status.at(-1)).toMatch(/Magister.*\/magister/)
+  await $.agent.report({ ...REPORT, text: 'Finding filed: ' + LINK })
+  expect(status.at(-1)).toBeUndefined()
+})
+
+test('/magister opens the pane on request, which shows at any width, and proves the mod is loaded', async ($, on) => {
+  const opened: string[] = []
+  on('command.register', () => ({ value: { command: 'magister' } }))
+  on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
+  on('ui.open', (_: unknown, e: { id: string }) => (opened.push(e.id), { value: { isPlaced: true } }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const r = await $.command.run({ command: 'magister', args: '', origin: { kind: 'composer' } } as any)
+  expect(opened).toContain('magister')
+  expect(String((r as any).text)).toMatch(/magister-avatar \d+\.\d+\.\d+ is loaded/)
+})
