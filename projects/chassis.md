@@ -15,6 +15,7 @@ Node 26 (`.node-version`) and pnpm 12, from the repo root.
 
 - The eight `@outer-pale/chassis-*` packages are one fixed changeset group: they always share a version.
 - A release is a PR that adds a `.changeset/*.md` and runs `pnpm changeset version` (which bumps every package and writes the changelogs). Every push to `main` publishes to GitHub Packages (`publish.yml`), so merging that PR is the release.
+- A cloud session can't read GitHub Packages (`npm view` gives 401), so confirm a release from the `publish` run's log on the merge commit (`gh api repos/Outer-Pale/chassis/actions/runs/<id>/logs`): the published-check step prints `ok` for each package.
 - `release.yml` is consumed as `Outer-Pale/chassis/.github/workflows/release.yml@vX.Y.Z`. Tags are created by Harry, not by Claude: this session can't push tags. A change that only touches a package doesn't need a new tag.
 - After a release, Setpiece moves its catalog in `pnpm-workspace.yaml`, the version checks in `.github/workflows/services.yml`, and each `contracts/*/declarations.json` `chassisVersion`. Each Setpiece phase branch keeps its own pin.
 
