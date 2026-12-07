@@ -48,6 +48,6 @@ Then upload it with the Microsoft 365 connector:
 2. Find or create `Claude/memory/_global/log/`, creating one folder level per `sharepoint_create_folder` call. A folder listing gives each child's item id.
 3. Upload with `sharepoint_upload_file` into `log/`, using `content` and `conflictBehavior: "rename"`.
 
-A hook clears the outbox file once the upload succeeds. If proposals are still in the outbox when you finish, a hook sends you back once to upload them.
+A hook clears the outbox file once the upload succeeds. If proposals are still in the outbox when you finish, a hook sends you back once to upload them. After every 20 tool calls of work, a hook also sends you back once to look over what you learned and save what's worth keeping; if nothing is, just finish.
 
 Write only inside `Claude/memory/_global/`.
