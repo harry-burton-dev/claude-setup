@@ -19,7 +19,7 @@ Node 26 (`.node-version`) and pnpm via corepack. Run from the repo root.
 # Releasing
 
 - Every package change carries a changeset (`pnpm changeset`). The release PR runs `pnpm changeset version`. All eight packages are a fixed group and move together.
-- `publish` publishes on merge to `main` whatever version isn't on GitHub Packages yet. The base image builds from a `vX.Y.Z` tag. This environment can't push tags, so Harry pushes them; list the tag in the PR.
+- `publish` publishes on merge to `main` whatever version isn't on GitHub Packages yet. When a push publishes, `publish.yml`'s `tag` job tags that commit `vX.Y.Z` and builds the base image from the tag. Don't ask Harry for a tag. Cloud sessions can't push tags (the GitHub proxy rejects them); a missed old version is tagged by hand.
 - After a release, every Setpiece phase branch moves to the new version together (Phases 2 and 3 must track the same version).
 
 # Conventions
