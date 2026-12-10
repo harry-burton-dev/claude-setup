@@ -1,36 +1,36 @@
 # chassis
 
-The Setpiece service chassis: eight packages, the copier service template (`template/`), the distroless base image (`images/base/`) and the reusable release workflow that every Setpiece service builds on. Its only consumer is `Outer-Pale/set-piece-project`, which pins the packages by exact version and `release.yml` by tag.
+The Setpiece service chassis: eight `@outer-pale/chassis-*` packages, the Copier service template and the reusable release workflow that every Setpiece service is built on (ADR 0002 in `Outer-Pale/set-piece-project`). The services built on it live in `Outer-Pale/set-piece-project`.
 
 # Commands
 
-Node 26 (`.node-version`) and pnpm 12, from the repo root.
+Node 26 (`.node-version`) and pnpm via corepack. Run from the repo root.
 
-- `pnpm install --frozen-lockfile`, then `pnpm build`.
-- `pnpm test`: type-checks each package (`tsconfig.json`, plus `tsconfig.test.json` where it exists) and runs vitest. Tests that start Postgres, Kafka or OpenFGA use testcontainers and need Docker, which the cloud session has: the outerpale-startup hook starts `dockerd` each session, and `docker.io` pulls go through `mirror.gcr.io` (check with `docker info`). Run one file at a time while working, for example `npx vitest run test/db-tx.test.ts` in `packages/chassis-db`.
-- `pnpm check`: publint, attw and API Extractor. A change to a package's public API fails it until `packages/<pkg>/etc/<pkg>.api.md` is updated: copy it from `packages/<pkg>/temp/` after `pnpm build`, and commit it.
-- The full CI gate is `.github/workflows/ci.yml`; `template-check.yml` generates a service from the template and runs its checks.
-
-# Releasing
-
-- The eight `@outer-pale/chassis-*` packages are one fixed changeset group: they always share a version.
-- A release is a PR that adds a `.changeset/*.md` and runs `pnpm changeset version` (which bumps every package and writes the changelogs). Every push to `main` publishes to GitHub Packages (`publish.yml`), so merging that PR is the release.
-- A cloud session can't read GitHub Packages (`npm view` gives 401), so confirm a release from the `publish` run's log on the merge commit (`gh api repos/Outer-Pale/chassis/actions/runs/<id>/logs`): its `verify-published` job prints `published-check @outer-pale/<pkg>@<version> ok` for each of the eight packages.
-- `release.yml` is consumed as `Outer-Pale/chassis/.github/workflows/release.yml@vX.Y.Z`. Tags are created by Harry, not by Claude: this session can't push tags. A change that only touches a package doesn't need a new tag.
-- After a release, Setpiece moves its catalog in `pnpm-workspace.yaml`, the version checks in `.github/workflows/services.yml`, and each `contracts/*/declarations.json` `chassisVersion`. Each Setpiece phase branch keeps its own pin.
-
-# Sources and authority
-
-- The design is in Setpiece, not here: the master ADRs (`docs/adr/`, locked), then `epics/E01-design-the-service-chassis/notes/design-checkpoint.md`, then the chassis ADRs in `docs/chassis/adr/`. Cite a file and section for a behaviour change.
+- `pnpm install --frozen-lockfile`, then `pnpm build`, `pnpm test`, `pnpm check` (publint, attw, API Extractor). This is the `ci` workflow's order. The whole `ci` workflow must pass before a PR.
+- Some tests start containers (testcontainers: Postgres 18, Kafka, OpenFGA). Run `docker info` first. If Docker is missing, say so, and don't count those tests as passed.
+- A change to a public export changes `packages/*/etc/*.api.md`. Commit the regenerated report; `pnpm check` fails on an unreported export.
+- A change under `template/` is checked by the `template-check` workflow (Copier, with a scratch workspace on a released chassis version). It installs a released chassis version from GitHub Packages and runs Copier 9.19.1, so it runs in CI, not locally.
 
 # Where work happens
 
-- Work is planned in Setpiece's GSD phases (`.planning/` there); each chassis PR names the phase's Linear issue, for example `(OUT-198)`.
-- Commit and PR titles: `<type>(<scope>): <what> (<OUT-NNN>)`, where scope is the package or the phase (`fix(events): …`, `feat(05): …`).
-- Claude may squash-merge its own PRs here once CI is green.
+- Claude squash-merges its own PRs once CI is green. A review, when one is useful, is done by an agent. Never wait for Harry's review (Harry, 8 Dec 2026).
+- PR and commit titles: `<type>(<phase or area>): <what> (<OUT-NNN>)`, for example `fix(events): … (OUT-198)`. Name the plan's sub-issue, not the phase parent: a merged PR that names an issue in its title marks it Done in Linear.
+
+# Releasing
+
+- Every package change carries a changeset (`pnpm changeset`). The release PR runs `pnpm changeset version`. All eight packages are a fixed group and move together.
+- `publish` publishes on merge to `main` whatever version isn't on GitHub Packages yet. When a push publishes, `publish.yml`'s `tag` job tags that commit `vX.Y.Z` and builds the base image from the tag. Don't ask Harry for a tag. Cloud sessions can't push tags (the GitHub proxy rejects them); a missed old version is tagged by hand.
+- After a release, every Setpiece phase branch moves to the new version together (Phases 2 and 3 must track the same version).
+
+# Conventions
+
+- Entry points export by name; `export *` fails CI.
+- No TypeScript enums; CI refuses them.
+- Internal-token verification has no off switch: no option or environment variable that disables, skips or bypasses it (REQ-4.4, enforced by a grep in CI).
+- A new dependency with an install script must be listed in `allowBuilds` in `pnpm-workspace.yaml`, with a dated review note. Dependencies younger than 3 days are refused (`minimumReleaseAge: 4320`), with no exceptions here. `@outer-pale/*` is excluded only from `trustPolicy: no-downgrade`.
+- Third-party GitHub Actions are pinned by full SHA, with the version in a comment.
 
 # Gotchas
 
-- `@platformatic/kafka` delivers a header with no value as `undefined`, and Debezium writes null outbox columns as such headers. Never call `.toString()` on a header value without a null check.
-- A command or audit record carries no `aggregateversion`; only events do (chassis ADR 0012, required per kind).
-- The consumer (`startEvents`) logs nothing unless it is given a `logger`; its `LoopLogger` is `(message, fields)`, while pino is `(fields, message)`.
+- CI refuses the retired name `augur` anywhere under `packages/`, and `@setpiece/permissions-contract` anywhere in the repo.
+- `template-check.yml` pins `CHASSIS_VERSION` in two jobs; bump both when the template needs a newer package.
