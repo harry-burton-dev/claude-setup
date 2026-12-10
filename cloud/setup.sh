@@ -44,6 +44,13 @@ else
   warn "corepack enable failed"
 fi
 
+# Docker Hub rate-limits the shared egress proxy (429), so docker.io pulls go through Google's mirror.
+# The daemon itself is started each session by outerpale-startup's SessionStart hook.
+if command -v dockerd >/dev/null 2>&1 && [ ! -f /etc/docker/daemon.json ]; then
+  mkdir -p /etc/docker && printf '{ "registry-mirrors": ["https://mirror.gcr.io"] }\n' > /etc/docker/daemon.json
+  log "docker.io pulls go through mirror.gcr.io"
+fi
+
 # 3. The user-level Claude setup from the clone this script is in:
 #    CLAUDE.md, skills, agents, commands and plugins.
 src="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

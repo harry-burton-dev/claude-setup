@@ -23,7 +23,7 @@ Checked against code.claude.com on 26 Nov 2026 (cloud-environments, claude-code-
 | Project `CLAUDE.md`, `.claude/settings.json`, `.claude/skills/` | The repository | Loaded in a single-repository session, not in project threads |
 | User `settings.json` hooks | Nothing | **User-level hooks do not run in the cloud.** Plugin hooks do: every `plugins.lock` plugin's hooks fired in a session on 27 Nov 2026 |
 | Memory | `outerpale-mem` and `outerpale-mem-global`, from OneDrive | Claude Code's own auto memory is off in cloud sessions. Repository memory loads only when the session starts in the repository: a session with several repositories, which starts in their parent folder, gets none yet |
-| Docker and `docker compose` | Already on the VM | Containers and background services must be started again in every session |
+| Docker and `docker compose` | Already on the VM; `cloud/setup.sh` points `docker.io` pulls at `mirror.gcr.io`, and the `outerpale-startup` SessionStart hook starts `dockerd` each session | Docker Hub rate-limits the shared egress proxy (429), so pulls go through the mirror. Containers must be started again in every session. Checked on 7 Dec 2026: Docker 29.9.3, Compose v5.7.1, 15 GB RAM, 4 CPUs, and testcontainers works |
 | Node 26, pnpm, jq, shellcheck, ripgrep | `cloud/setup.sh` | Node 22 is already installed. The script installs 26 over it in `/opt/node22`, which comes first on PATH, and puts corepack back, because Node 25 and later no longer bundle it |
 
 ## Limits that shape how projects run in the cloud

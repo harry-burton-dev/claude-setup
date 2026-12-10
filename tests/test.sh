@@ -129,6 +129,24 @@ grep -q 'other has no other/CLAUDE.md' <<<"$out" || fail "the missing file did n
 grep -q 'projects/other.md' <<<"$out" || fail "hook did not say which file it looked for in other"
 ok "each repository gets its own project CLAUDE.md lookup, and the output names the repository"
 
+# A cloud VM has Docker installed but no daemon, and a daemon started at build time does not survive
+# the cached filesystem. On a VM (only cloud/setup.sh writes the status file) the hook starts dockerd
+# in the background when it isn't running, silently; elsewhere it never touches Docker.
+mkdir -p "$work/dk/bin" "$work/dk/home/.claude" "$work/dk/repo"
+printf '#!/bin/sh\n[ -f "%s/up" ]\n' "$work/dk" > "$work/dk/bin/docker"
+printf '#!/bin/sh\ntouch "%s/started"\n' "$work/dk" > "$work/dk/bin/dockerd"
+chmod +x "$work/dk/bin/docker" "$work/dk/bin/dockerd"
+dk() { (cd "$work/dk/repo" && HOME="$work/dk/home" PATH="$work/dk/bin:$PATH" bash "$hook"); sleep 1; }
+out="$(dk)"
+[ ! -e "$work/dk/started" ] || fail "dockerd was started off a cloud VM"
+printf 'claude-setup x\n' > "$work/dk/home/.claude/claude-setup.status"
+touch "$work/dk/up" && out="$(dk)"
+[ ! -e "$work/dk/started" ] || fail "dockerd was started while one was already running"
+rm "$work/dk/up" && out="$(dk)"
+[ -e "$work/dk/started" ] || fail "dockerd was not started on a cloud VM with no daemon"
+[ -z "$out" ] || fail "starting dockerd printed something"
+ok "on a cloud VM the hook starts dockerd when it isn't running, silently, and only there"
+
 # A cloud VM keeps the claude-setup it was built from for about 7 days. On a VM (only cloud/setup.sh
 # writes the status file), the hook brings that clone up to main and reruns install.sh.
 commit() { git -C "$work/upstream" add -A && git -C "$work/upstream" -c user.name=t -c user.email=t@t commit -q --allow-empty -m "$1"; }

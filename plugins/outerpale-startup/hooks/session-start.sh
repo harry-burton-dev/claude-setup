@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SessionStart: keep .work/ (scratch and reviews) out of git, and give each
+# SessionStart: keep .work/ (scratch and reviews) out of git, start dockerd on a cloud VM, and give each
 # repository its project CLAUDE.md, which lives in claude-setup's projects/<repo>.md and never
 # in the repository itself. Silent when there is nothing to say.
 # A session covers the repository it starts in; a cloud session with several repositories starts
@@ -25,6 +25,13 @@ if [ -n "$setup" ] && [ -f "$status" ] && git -C "$setup" fetch -q --depth 1 ori
       printf 'outerpale-startup: WARNING claude-setup on this VM was updated %s → %s, but install.sh failed; run bash %s/install.sh to see why.\n' "$old" "$new" "$setup"
     fi
   fi
+fi
+
+# A cloud VM has Docker installed but no daemon, and one started by cloud/setup.sh does not survive
+# the cached filesystem, so start it here, in the background and silently. cloud/setup.sh points it
+# at mirror.gcr.io, because Docker Hub rate-limits the shared egress proxy.
+if [ -f "$status" ] && command -v dockerd >/dev/null 2>&1 && ! docker info >/dev/null 2>&1; then
+  (setsid dockerd >"${TMPDIR:-/tmp}/dockerd.log" 2>&1 &)
 fi
 
 one_repo() {  # $1 the repository root, $2 how to show its folder ("." or its name), $3 what to call it
