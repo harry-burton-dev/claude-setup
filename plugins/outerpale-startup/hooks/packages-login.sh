@@ -32,9 +32,11 @@ GHCR_AUTH="$(printf 'token:%s' "$token" | base64 -w0)" node -e '
   const fs = require("fs"), f = process.argv[1];
   let c = {};
   try { c = JSON.parse(fs.readFileSync(f, "utf8")); } catch {}
+  if (!c || typeof c !== "object" || Array.isArray(c)) c = {};
   c.auths = { ...c.auths, "ghcr.io": { auth: process.env.GHCR_AUTH } };
   fs.writeFileSync(f, JSON.stringify(c, null, 2) + "\n");
 ' "$HOME/.docker/config.json"
 
 mkdir -p "$HOME/.config/setpiece"
 printf '%s' "$token" > "$HOME/.config/setpiece/packages-token"
+chmod 600 "$HOME/.config/setpiece/packages-token"

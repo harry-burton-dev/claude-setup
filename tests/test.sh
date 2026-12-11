@@ -139,6 +139,7 @@ grep -q 'app/.npmrc points at GitHub Packages, but GITHUB_PACKAGES_TOKEN is not 
 printf '//npm.pkg.github.com/:_authToken=old\nfoo=bar\n' > "$work/pkghome/.npmrc"
 printf '{"auths":{"other.io":{"auth":"x"}}}' > "$work/pkghome/.docker.json"
 mkdir -p "$work/pkghome/.docker" && mv "$work/pkghome/.docker.json" "$work/pkghome/.docker/config.json"
+mkdir -p "$work/pkghome/.config/setpiece" && printf 'old\n' > "$work/pkghome/.config/setpiece/packages-token" && chmod 644 "$work/pkghome/.config/setpiece/packages-token"
 for _ in 1 2; do (cd "$work/pkg" && HOME="$work/pkghome" NPM_CONFIG_USERCONFIG='' GITHUB_PACKAGES_TOKEN=tok123 bash "$login"); done
 [ "$(cat "$work/pkghome/.npmrc")" = "$(printf 'foo=bar\n//npm.pkg.github.com/:_authToken=tok123')" ] || fail "npmrc token not replaced once: $(cat "$work/pkghome/.npmrc")"
 node -e '
@@ -148,6 +149,8 @@ node -e '
 ' "$work/pkghome/.docker/config.json" || fail "docker config not merged with the ghcr.io login"
 [ "$(cat "$work/pkghome/.config/setpiece/packages-token")" = tok123 ] || fail "packages-token not written without a newline"
 [ "$(stat -c %a "$work/pkghome/.config/setpiece/packages-token")" = 600 ] || fail "packages-token readable by others"
+mkdir -p "$work/pkghome2/.docker" && printf 'null' > "$work/pkghome2/.docker/config.json"
+(cd "$work/empty" && HOME="$work/pkghome2" NPM_CONFIG_USERCONFIG='' GITHUB_PACKAGES_TOKEN=tok123 bash "$login") || fail "a docker config that is not an object failed the hook"
 ok "packages-login writes the token for npm, ghcr.io and Setpiece's scripts, and reports it only where needed"
 
 # A cloud VM keeps the claude-setup it was built from for about 7 days. On a VM (only cloud/setup.sh
