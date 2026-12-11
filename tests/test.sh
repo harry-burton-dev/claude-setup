@@ -129,6 +129,27 @@ grep -q 'other has no other/CLAUDE.md' <<<"$out" || fail "the missing file did n
 grep -q 'projects/other.md' <<<"$out" || fail "hook did not say which file it looked for in other"
 ok "each repository gets its own project CLAUDE.md lookup, and the output names the repository"
 
+# The packages-login SessionStart hook writes the GitHub Packages token where npm, Docker and Setpiece's scripts read it.
+login="$repo/plugins/outerpale-startup/hooks/packages-login.sh"
+mkdir -p "$work/pkghome" "$work/pkg/app"
+printf '@outer-pale:registry=https://npm.pkg.github.com\n' > "$work/pkg/app/.npmrc"
+out="$(cd "$work/pkg" && HOME="$work/pkghome" NPM_CONFIG_USERCONFIG='' GITHUB_PACKAGES_TOKEN='' bash "$login")"
+grep -q 'app/.npmrc points at GitHub Packages, but GITHUB_PACKAGES_TOKEN is not set' <<<"$out" || fail "a missing token was not reported"
+[ -z "$(cd "$work/empty" && HOME="$work/pkghome" GITHUB_PACKAGES_TOKEN='' bash "$login")" ] || fail "a missing token was reported where no repository needs it"
+printf '//npm.pkg.github.com/:_authToken=old\nfoo=bar\n' > "$work/pkghome/.npmrc"
+printf '{"auths":{"other.io":{"auth":"x"}}}' > "$work/pkghome/.docker.json"
+mkdir -p "$work/pkghome/.docker" && mv "$work/pkghome/.docker.json" "$work/pkghome/.docker/config.json"
+for _ in 1 2; do (cd "$work/pkg" && HOME="$work/pkghome" NPM_CONFIG_USERCONFIG='' GITHUB_PACKAGES_TOKEN=tok123 bash "$login"); done
+[ "$(cat "$work/pkghome/.npmrc")" = "$(printf 'foo=bar\n//npm.pkg.github.com/:_authToken=tok123')" ] || fail "npmrc token not replaced once: $(cat "$work/pkghome/.npmrc")"
+node -e '
+  const c = require(process.argv[1]);
+  if (c.auths["other.io"].auth !== "x") process.exit(1);
+  if (Buffer.from(c.auths["ghcr.io"].auth, "base64").toString() !== "token:tok123") process.exit(1);
+' "$work/pkghome/.docker/config.json" || fail "docker config not merged with the ghcr.io login"
+[ "$(cat "$work/pkghome/.config/setpiece/packages-token")" = tok123 ] || fail "packages-token not written without a newline"
+[ "$(stat -c %a "$work/pkghome/.config/setpiece/packages-token")" = 600 ] || fail "packages-token readable by others"
+ok "packages-login writes the token for npm, ghcr.io and Setpiece's scripts, and reports it only where needed"
+
 # A cloud VM keeps the claude-setup it was built from for about 7 days. On a VM (only cloud/setup.sh
 # writes the status file), the hook brings that clone up to main and reruns install.sh.
 commit() { git -C "$work/upstream" add -A && git -C "$work/upstream" -c user.name=t -c user.email=t@t commit -q --allow-empty -m "$1"; }
