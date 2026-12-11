@@ -11,6 +11,15 @@ Checked against code.claude.com on 26 Nov 2026 (cloud-environments, claude-code-
 | **Environment variables** | Langfuse plugin only: `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` as placeholders (`pk-lf-proxy-injected`, `sk-lf-proxy-injected`), `CC_LANGFUSE_CAPTURE_IMAGES=false` | The real keys are a **network secret** (Basic: public key as username, secret key as password) on `harry-msi-server.tailfb071b.ts.net`; the proxy overwrites the placeholder auth header. The old `OTEL_*` trace variables were removed on 27 Nov 2026. `CLAUDE_CODE_ENABLE_TELEMETRY` and `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA` are left over and do nothing without an exporter; a session can't unset them, so remove them in Settings |
 | **Number of environments** | One generic environment, plus one per project whose domains or secrets differ | Each environment has its own allowlist and variables |
 
+## GitHub Packages (npm.pkg.github.com and ghcr.io)
+
+The chassis packages (`@outer-pale/chassis-*`) and images such as `ghcr.io/outer-pale/setpiece-init` are private. A cloud session's GitHub proxy covers only the attached repositories' git and API, not the registries, so `pnpm install` gets 401 without a token of its own. Checked on 11 Dec 2026: anonymous and the proxy's `GH_TOKEN` both get 401, and a token the session sends reaches `npm.pkg.github.com` unchanged.
+
+- **Token:** a classic personal access token with only `read:packages` (the npm registry takes classic tokens only). Name it `claude-cloud-packages-read`. Give it an expiry and note the date.
+- **Where:** the environment's **Environment variables**, as `GITHUB_PACKAGES_TOKEN=<token>`. Not a network secret: Setpiece's scripts pass the token into Docker builds as a file, so it must exist in the VM. Any command in the session can read it, which `read:packages` keeps harmless.
+- **What uses it:** the `outerpale-startup` SessionStart hook `packages-login.sh`, at every session start (the setup script can't read the environment's variables). It writes the user npmrc, `~/.docker/config.json` for `ghcr.io`, and `~/.config/setpiece/packages-token`. Without the variable it says so when a checkout's `.npmrc` points at GitHub Packages.
+- **Check:** in a new session, `pnpm view @outer-pale/chassis-core version` run in `set-piece-project` prints a version. A VM built before this hook existed gets it one session later (the first session updates claude-setup, the next loads the hook).
+
 ## What a cloud VM gets, and from where
 
 | Thing | Comes from | Notes |
